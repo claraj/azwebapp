@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>az webapp up replacements</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+
+    <style>
+        .replace-me {
+            color:red;
+        }
+    </style>
+</head>
+<body>
+    
+<div id="app">
+
+    <h1>Azure Deploy Commands Generator</h1>
+
+    <h2>Enter App Details </h2>
+
+    <p v-if="errors.length > 0">
+        <ul>
+        <li v-for="error in errors">{{error}}</li>
+        </ul>
+    </p>
+
+        <h3>Edit this data to update the Azure commands.</h3>
+
+
+    <label for="app-name">What do you want to call your app? Usually the name of the project, plus your first name or initials. For example, <code>would-you-rather-bob</code> or <code>student-feedback-cj</code></label>
+    <input type="text" v-model="appName" id="app-name" @input="updateCommands" placeholder="would-you-rather-1234">
+
+    <label for="star-id">What is your StarID?</label>
+    <input type="text" v-model="starId" id="starid" @input="updateCommands" placeholder="aa1234aa">
+
+    <label for="region">Enter the name of one region supported by your Azure account.</label>
+    <p>Look up your regions here: <a target="_blank" rel="noopener noreferrer" href="https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade.MenuView/~/Assignments">Supported Regions</a></p>
+    <input type="text" v-model="region" id="region" @input="updateCommands" placeholder="canadacentral"> 
+
+
+    <div v-if="formComplete">
+
+        <h3>Edit the inputs above to update the Azure commands.</h3>
+
+    <div v-for="instruction in instructions">
+        <h2>Step {{instruction.step}}, {{instruction.instruction}}</h2>
+        <p v-html="instruction.details"></p>
+        <p></p>
+
+        <div v-if="instruction.commandTemplate()">
+        <pre><code v-bind:id="'step_' + instruction.step " v-html="instruction.commandTemplate( appName, group, servicePlan, region )"></code></pre>
+        <button v-on:click="copyText(instruction.step)">Copy command</button>
+        </div>
+    </div>
+    </div>
+
+
+
+</div>
+
+    <script>
+
+
+        const instructionOutline = [
+            {
+                step: 1, 
+                instruction: 'Create a resource group', 
+                details: `Resource groups contain one or more Azure resources. Everything needs to belong to a resource group.`,
+                commandTemplate: (appName, group, servicePlan, region) => `az group create --name <b>${group}</b> --location <b>${region}</b>`
+            },
+            {
+                step: 2,
+                instruction: 'Create a service plan',
+                details: `This command creates a new App Service Plan that helps manage your app, within your new resource group`,
+                commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <b>${appName}</b> --resource-group <b>${group}</b> --sku=F1 --is-linux`
+            },
+            { 
+                step: 3,
+                instruction: 'Create a new App Service',
+                details: 'This creates the web server that will run your app',
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <b>${appName}</b>  --resource-group <b>${group}</b> --plan <b>${servicePlan}</b> --runtime "NODE:26"` 
+            },
+            {
+                step: 4,
+                instruction: 'Configure app',
+                details: `Configure the app to install your dependencies and build your app when it is deployed, `,
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp config appsettings set --name <b>${appName}</b> --resource-group <b>${group}</b> --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true`
+            },
+            {
+                step: 5,
+                instruction: `Make a Zip file of all the files in your project`,
+                details: `Make a Zip file of all the files in your project. Make sure the zip file contains all the files, including the ones in subdirectores, in your project. 
+                Either use Windows Explorer (Windows PC), or Finder (Mac), or the command line. 
+                It's easiest to create the Zip file in the same directory that you are running these commands from, but if you create it somewhere else, replace the name of the zip file with the path to the zip file. 
+                If you call your Zip file <code>Archive.zip</code> and it is in the same directory you run these command from, then you can run this command exactly as it is. Otherwise, edit this command to replace <code class="replace-me"><b>Archive.zip</b></code> with your Zip file name
+
+                
+                    <ul>
+                    <li>Instructions for creating a Zip file on a Mac with Finder <a href="https://www.youtube.com/shorts/bPHxNYce4tM">YouTube</a></li>
+                    <li>Instructions for creating a Zip file on a PC with Windows Explorer <a href="https://youtu.be/IXTV7NKCtxM?si=Dq29sffldGyXIH20&t=162">YouTube</a></li>
+
+                    </ul>
+                    
+                    `
+                ,
+
+                commandTemplate: () => {}
+            },
+            {
+                step: 6,
+                instruction: `Deploy your app`,
+                details: `Deploy your Zip file code, to your app in the resource group`,
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp deploy --resource-group <b>${group}</b> --name <b>${appName}</b> --src-path <b class="replace-me">Archive.zip</b> --type zip`
+            },
+            {
+                step: 7,
+                instruction: 'Open your app in a browser',
+                details: `To open your app in a browser, either use the following command, or, open the app from the Azure portal.`,
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp browse --name <b>${appName}</b> --resource-group <b>${group}</b>`
+        
+            },
+            {
+                step: 8,
+                instruction: 'Redeploy changes',
+                details: `If you make updates to your code, repeat steps 5 (make a zip file) and 6 (deploy your app) above.`,
+                commandTemplate: () => {}
+        
+            }
+        ]
+
+
+        const {createApp, ref, computed } = Vue 
+
+        createApp({ 
+            setup() {
+                const region = ref('')
+                const appName = ref('')
+                const starId = ref('')
+                const errors = ref([])
+                const formComplete = computed( () => {
+
+                    errors.value = [] 
+                    const nameRe = /^[\w-]+$/g
+                    const regionRe = /^[\a-z0-9]{6,}$/g    // only lowercase letters and numbers
+                    const starIdRe = /^[a-z]{2}[0-9]{4}[a-z]{2}$/g
+                    
+                    if (! appName.value.match(nameRe)) {
+                        errors.value.push('Enter a valid app name. Only use letters, numbers, dashes - and underscores _ ')
+                    }
+
+                    if (! region.value.match(regionRe)) {
+                        errors.value.push('Enter a valid region. The names are all lowercase with no spaces. Look up your allowed regions in the Azure portal')
+                    }
+
+                    if (! starId.value.match(starIdRe)) {
+                        errors.value.push('Enter your star ID in aa1234bb format')
+                    }
+
+                    return errors.value.length == 0                    
+                    
+                })
+
+                const group = computed( () => `${starId.value}_${appName.value}_group` ) // star_id_appname_group
+                const servicePlan = computed(() => `${starId.value}_${appName.value}_service_plan` )
+                const instructions = ref(instructionOutline)
+                const updateCommands = () => {
+
+                }
+                const copyText = (step) => {
+                    const codeEl = document.querySelector('#' + step)
+                    console.log(step, codeEl)
+                    navigator.clipboard.writeText(codeEl.innerText);
+                }
+
+
+                return {
+                    region, appName, starId, group, servicePlan, instructions,
+                    errors,
+                    updateCommands,
+                    formComplete,
+                    copyText
+                }
+            }
+        }).mount('#app')
+
+
+    </script>
+
+
+</body>
+</html>

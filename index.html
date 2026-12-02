@@ -39,6 +39,7 @@
     <label for="region">Enter the name of one region supported by your Azure account.</label>
     <p>Look up your regions in the 
         <a target="_blank" rel="noopener noreferrer" href="https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade.MenuView/~/Assignments">Azure Policy Assignments</a> at the Azure portal, then click on "Allowed resource deployment regions". Copy <b>one</b> of the regions listed.</p>
+        If you run step 1 and get an out-of-quota error, try a different region in the list. 
     <input type="text" v-model="region" id="region" @input="updateCommands" placeholder="canadacentral"> 
 
 

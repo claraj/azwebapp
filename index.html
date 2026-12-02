@@ -170,8 +170,7 @@
 
                 }
                 const copyText = (step) => {
-                    const codeEl = document.querySelector('#' + step)
-                    console.log(step, codeEl)
+                    const codeEl = document.querySelector('#step_' + step)
                     navigator.clipboard.writeText(codeEl.innerText);
                 }
 

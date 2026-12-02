@@ -75,7 +75,7 @@
                 step: 2,
                 instruction: 'Create a service plan',
                 details: `This command creates a new App Service Plan that helps manage your app, within your new resource group`,
-                commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <b>${appName}</b> --resource-group <b>${group}</b> --sku=F1 --is-linux`
+                commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <b>${servicePlan}</b> --resource-group <b>${group}</b> --sku=F1 --is-linux`
             },
             { 
                 step: 3,

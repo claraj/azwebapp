@@ -30,7 +30,7 @@
         <h3>Edit this data to update the Azure commands.</h3>
 
 
-    <label for="app-name">What do you want to call your app? Usually the name of the project, plus your first name or initials. For example, <code>would-you-rather-bob</code> or <code>student-feedback-cj</code></label>
+    <label for="app-name">What do you want to call your app? Usually the name of the project, plus your first name or initials. You can use dashes - to join words. For example, <code>would-you-rather-bob</code> or <code>student-feedback-cj</code></label>
     <input type="text" v-model="appName" id="app-name" @input="updateCommands" placeholder="would-you-rather-1234">
 
     <label for="star-id">What is your StarID?</label>
@@ -144,7 +144,7 @@
                 const formComplete = computed( () => {
 
                     errors.value = [] 
-                    const nameRe = /^[\w-]+$/g
+                    const nameRe = /^[\a-z0-9-]+$/g
                     const regionRe = /^[\a-z0-9]{6,}$/g    // only lowercase letters and numbers
                     const starIdRe = /^[a-z]{2}[0-9]{4}[a-z]{2}$/g
                     

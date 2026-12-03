@@ -153,12 +153,12 @@
                         errors.value.push('Enter a valid app name. Only use letters, numbers, and dashes - ')
                     }
 
-                    if (! region.value.match(regionRe)) {
-                        errors.value.push('Enter a valid region. The names are all lowercase with no spaces. Look up your allowed regions in the Azure portal')
-                    }
-
                     if (! starId.value.match(starIdRe)) {
                         errors.value.push('Enter your star ID in aa1234bb format')
+                    }
+
+                    if (! region.value.match(regionRe)) {
+                        errors.value.push('Enter a valid region. The names are all lowercase with no spaces. Look up your allowed regions in the Azure portal')
                     }
 
                     return errors.value.length == 0                    

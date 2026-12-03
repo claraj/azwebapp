@@ -30,16 +30,17 @@
         <h3>Edit this data to update the Azure commands.</h3>
 
 
-    <label for="app-name">What do you want to call your app? Usually the name of the project, plus your first name or initials. You can use dashes - to join words. For example, <code>would-you-rather-bob</code> or <code>student-feedback-cj</code></label>
+    <label for="app-name"><p>What do you want to call your app? You can use the name of the project, plus your first name or initials, and/or numbers. </p><p>You can use dashes - to join words. For example, <code>would-you-rather-bob-123</code> or <code>student-feedback-cj</code></p></label>
     <input type="text" v-model="appName" id="app-name" @input="updateCommands" placeholder="would-you-rather-1234">
 
-    <label for="star-id">What is your StarID?</label>
+    <label for="starid">What is your StarID?</label>
     <input type="text" v-model="starId" id="starid" @input="updateCommands" placeholder="aa1234aa">
 
-    <label for="region">Enter the name of one region supported by your Azure account.</label>
+    <label for="region">Enter the name of one region supported by your Azure account.
     <p>Look up your regions in the 
-        <a target="_blank" rel="noopener noreferrer" href="https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade.MenuView/~/Assignments">Azure Policy Assignments</a> at the Azure portal, then click on "Allowed resource deployment regions". Copy <b>one</b> of the regions listed.</p>
-        If you run step 1 and get an out-of-quota error, try a different region in the list. 
+        <a target="_blank" rel="noopener noreferrer" href="https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade.MenuView/~/Assignments">Azure Policy Assignments</a> 
+        at the Azure portal, then click on "Allowed resource deployment regions". Copy <b>one</b> of the regions listed. </p></p>Region names look like <code>belgiumcentral</code> or <code>uswest3</code></p>
+        <p>If you run step 1 and get an out-of-quota error, try a different region in the list.</p> </label>
     <input type="text" v-model="region" id="region" @input="updateCommands" placeholder="canadacentral"> 
 
 
@@ -70,25 +71,25 @@
             {
                 step: 1, 
                 instruction: 'Create a resource group', 
-                details: `Resource groups contain one or more Azure resources. Everything needs to belong to a resource group.`,
+                details: `This command creates a Resource Group. Resource groups contain one or more Azure resources. Everything needs to belong to a resource group.`,
                 commandTemplate: (appName, group, servicePlan, region) => `az group create --name <b>${group}</b> --location <b>${region}</b>`
             },
             {
                 step: 2,
                 instruction: 'Create a service plan',
-                details: `This command creates a new App Service Plan that helps manage your app, within your new resource group`,
+                details: `This command creates a new App Service Plan that helps manage the compute resources your app is allocated and connects to billing, within your new resource group`,
                 commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <b>${servicePlan}</b> --resource-group <b>${group}</b> --sku=F1 --is-linux`
             },
             { 
                 step: 3,
                 instruction: 'Create a new App Service',
-                details: 'This creates the web server that will run your app',
+                details: 'This creates the web server that will run your app. This will belong to your resource group and use the service plan you just created.',
                 commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <b>${appName}</b>  --resource-group <b>${group}</b> --plan <b>${servicePlan}</b> --runtime "NODE:26"` 
             },
             {
                 step: 4,
                 instruction: 'Configure app',
-                details: `Configure the app to install your dependencies and build your app when it is deployed, `,
+                details: `Configure your App Service to install your dependencies, and build your app when it is deployed, `,
                 commandTemplate: (appName, group, servicePlan, region) => `az webapp config appsettings set --name <b>${appName}</b> --resource-group <b>${group}</b> --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true`
             },
             {
@@ -133,7 +134,12 @@
             }
         ]
 
-
+        // generate from API request 
+        const regions = ['norwayeast', 'malaysiawest', 'eastus3', 'southafricanorth', 'northcentralus', 'saudiarabiaeast', 'newzealandnorth', 'australiaeast', 'southindia', 'germanynorth', 'ukwest', 'brazilsouth', 'israelcentral', 'southeastasia', 'eastus2', 'israelnorthwest', 'spaincentral', 'chilecentral', 'usgovarizona', 'jioindiacentral', 'eastus', 'westus', 'belgiumcentral', 'koreasouth', 'switzerlandnorth', 'koreacentral', 'australiasoutheast', 'centralindia', 'westeurope', 'taiwannorth', 'southafricawest', 'westindia', 'attdallas1', 'swedensouth', 'usgovvirginia', 'northeurope', 'canadacentral', 'uksouth', 'australiacentral', 'southcentralus', 'westus3', 'japanwest', 'indiasouthcentral', 'losangeles', 'qatarcentral', 'switzerlandwest', 'denmarkeast', 'usgovtexas', 'attdetroit1', 'centralus', 'southeastasia3', 'norwaywest', 'swedencentral', 'indonesiacentral', 'japaneast', 'polandcentral', 'francesouth', 'francecentral', 'westus2', 'uaenorth', 'jioindiawest', 'eastasia', 'mexicocentral', 'uaecentral', 'canadaeast', 'australiacentral2', 'westcentralus', 'brazilsoutheast', 'germanywestcentral', 'taiwannorthwest', 'italynorth']
+        const nameRe = /^[\a-z0-9-]+$/g
+        const regionRe = /^[\a-z0-9]{6,}$/g    // only lowercase letters and numbers
+        const starIdRe = /^[a-z]{2}[0-9]{4}[a-z]{2}$/g
+                    
         const {createApp, ref, computed } = Vue 
 
         createApp({ 
@@ -145,20 +151,17 @@
                 const formComplete = computed( () => {
 
                     errors.value = [] 
-                    const nameRe = /^[\a-z0-9-]+$/g
-                    const regionRe = /^[\a-z0-9]{6,}$/g    // only lowercase letters and numbers
-                    const starIdRe = /^[a-z]{2}[0-9]{4}[a-z]{2}$/g
                     
-                    if (! appName.value.match(nameRe)) {
+                    if ( ! appName.value.match(nameRe)) {
                         errors.value.push('Enter a valid app name. Only use letters, numbers, and dashes - ')
                     }
 
-                    if (! starId.value.match(starIdRe)) {
+                    if ( ! starId.value.match(starIdRe)) {
                         errors.value.push('Enter your star ID in aa1234bb format')
                     }
 
-                    if (! region.value.match(regionRe)) {
-                        errors.value.push('Enter a valid region. The names are all lowercase with no spaces. Look up your allowed regions in the Azure portal')
+                    if ( ! regions.includes(region.value)) {
+                        errors.value.push('Enter a valid region. The names are all lowercase letters with no spaces, and may have a number at the end. Look up your allowed regions in the Azure portal')
                     }
 
                     return errors.value.length == 0                    

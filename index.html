@@ -11,6 +11,11 @@
         .replace-me {
             color:red;
         }
+
+        .to-complete {
+            border: 4px red solid;
+        }
+
     </style>
 </head>
 <body>
@@ -19,30 +24,30 @@
 
     <h1>Azure Deploy Commands Generator</h1>
 
-    <h2>Enter App Details </h2>
+    <h2>Enter app details, edit your inputs to update the Azure commands. </h2>
 
-    <p v-if="errors.length > 0">
+    <p>None of the data entered here is shared anywhere. This is a <a href="https://github.com/claraj/azwebapp/blob/main/index.html">JavaScript browser app</a>.</p>
+
+
+    <div class="to-complete" v-if="errors.length > 0">
         <ul>
         <li v-for="error in errors">{{error}}</li>
         </ul>
-    </p>
-
-        <h3>Edit this data to update the Azure commands.</h3>
+    </div>
 
 
-    <label for="app-name"><p>What do you want to call your app? You can use the name of the project, plus your first name or initials, and/or numbers. </p><p>You can use dashes - to join words. For example, <code>would-you-rather-bob-123</code> or <code>student-feedback-cj</code></p></label>
-    <input type="text" v-model="appName" id="app-name" @input="updateCommands" placeholder="would-you-rather-1234">
+    <label for="app-name"><p><strong>App Name:</strong> What do you want to call your app? This will be part of your app's <strong>public</strong> URL. You can use the name of the project, plus your first name or initials, and/or numbers. </p><p>You can use dashes - to join words. For example, <code>would-you-rather-bob-123</code> or <code>student-feedback-cj</code></p></label>
+    <input type="text" v-model="appName" id="app-name" placeholder="would-you-rather-1234">
 
-    <label for="starid">What is your StarID?</label>
-    <input type="text" v-model="starId" id="starid" @input="updateCommands" placeholder="aa1234aa">
+    <label for="starid"><p><strong>Star ID:</strong> What is your StarID? This will be used to create resources inside your Azure account.</p></label>
+    <input type="text" v-model="starId" id="starid" placeholder="aa1234aa">
 
-    <label for="region">Enter the name of one region supported by your Azure account.
+    <label for="region"><p><strong>Supported Region:</strong> Enter the name of one region supported by your Azure account.</p>
     <p>Look up your regions in the 
         <a target="_blank" rel="noopener noreferrer" href="https://portal.azure.com/#view/Microsoft_Azure_Policy/PolicyMenuBlade.MenuView/~/Assignments">Azure Policy Assignments</a> 
-        at the Azure portal, then click on "Allowed resource deployment regions". Copy <b>one</b> of the regions listed. </p></p>Region names look like <code>belgiumcentral</code> or <code>uswest3</code></p>
+        at the Azure portal, then click on "Allowed resource deployment regions". Copy <strong>one</strong> of the regions listed. </p></p>Region names look like <code>belgiumcentral</code> or <code>uswest3</code></p>
         <p>If you run step 1 and get an out-of-quota error, try a different region in the list.</p> </label>
-    <input type="text" v-model="region" id="region" @input="updateCommands" placeholder="canadacentral"> 
-
+    <input type="text" v-model="region" id="region" placeholder="canadacentral"> 
 
     <div v-if="formComplete">
 
@@ -60,8 +65,6 @@
     </div>
     </div>
 
-
-
 </div>
 
     <script>
@@ -72,25 +75,25 @@
                 step: 1, 
                 instruction: 'Create a resource group', 
                 details: `This command creates a Resource Group. Resource groups contain one or more Azure resources. Everything needs to belong to a resource group.`,
-                commandTemplate: (appName, group, servicePlan, region) => `az group create --name <b>${group}</b> --location <b>${region}</b>`
+                commandTemplate: (appName, group, servicePlan, region) => `az group create --name <strong>${group}</strong> --location <strong>${region}</strong>`
             },
             {
                 step: 2,
                 instruction: 'Create a service plan',
                 details: `This command creates a new App Service Plan that helps manage the compute resources your app is allocated and connects to billing, within your new resource group`,
-                commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <b>${servicePlan}</b> --resource-group <b>${group}</b> --sku=F1 --is-linux`
+                commandTemplate: (appName, group, servicePlan, region) => `az appservice plan create --name <strong>${servicePlan}</strong> --resource-group <strong>${group}</strong> --sku=F1 --is-linux`
             },
             { 
                 step: 3,
                 instruction: 'Create a new App Service',
                 details: 'This creates the web server that will run your app. This will belong to your resource group and use the service plan you just created.',
-                commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <b>${appName}</b>  --resource-group <b>${group}</b> --plan <b>${servicePlan}</b> --runtime "NODE:26"` 
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <strong>${appName}</strong>  --resource-group <strong>${group}</strong> --plan <strong>${servicePlan}</strong> --runtime "NODE:26"` 
             },
             {
                 step: 4,
                 instruction: 'Configure app',
                 details: `Configure your App Service to install your dependencies, and build your app when it is deployed, `,
-                commandTemplate: (appName, group, servicePlan, region) => `az webapp config appsettings set --name <b>${appName}</b> --resource-group <b>${group}</b> --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true`
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp config appsettings set --name <strong>${appName}</strong> --resource-group <strong>${group}</strong> --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true`
             },
             {
                 step: 5,
@@ -98,7 +101,7 @@
                 details: `Make a Zip file of all the files in your project. Make sure the zip file contains all the files, including the ones in subdirectores, in your project. 
                 Either use Windows Explorer (Windows PC), or Finder (Mac), or the command line. 
                 It's easiest to create the Zip file in the same directory that you are running these commands from, but if you create it somewhere else, replace the name of the zip file with the path to the zip file. 
-                If you call your Zip file <code>Archive.zip</code> and it is in the same directory you run these command from, then you can run this command exactly as it is. Otherwise, edit this command to replace <code class="replace-me"><b>Archive.zip</b></code> with your Zip file name
+                If you call your Zip file <code>Archive.zip</code> and it is in the same directory you run these command from, then you can run this command exactly as it is. Otherwise, edit this command to replace <code class="replace-me"><strong>Archive.zip</strong></code> with your Zip file name
 
                 
                     <ul>
@@ -106,23 +109,21 @@
                     <li>Instructions for creating a Zip file on a PC with Windows Explorer <a href="https://youtu.be/IXTV7NKCtxM?si=Dq29sffldGyXIH20&t=162">YouTube</a></li>
 
                     </ul>
-                    
                     `
                 ,
-
                 commandTemplate: () => {}
             },
             {
                 step: 6,
                 instruction: `Deploy your app`,
                 details: `Deploy your Zip file code, to your app in the resource group`,
-                commandTemplate: (appName, group, servicePlan, region) => `az webapp deploy --resource-group <b>${group}</b> --name <b>${appName}</b> --src-path <b class="replace-me">Archive.zip</b> --type zip`
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp deploy --resource-group <strong>${group}</strong> --name <strong>${appName}</strong> --src-path <strong class="replace-me">Archive.zip</strong> --type zip`
             },
             {
                 step: 7,
                 instruction: 'Open your app in a browser',
                 details: `To open your app in a browser, either use the following command, or, open the app from the Azure portal.`,
-                commandTemplate: (appName, group, servicePlan, region) => `az webapp browse --name <b>${appName}</b> --resource-group <b>${group}</b>`
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp browse --name <strong>${appName}</strong> --resource-group <strong>${group}</strong>`
         
             },
             {
@@ -171,28 +172,21 @@
                 const group = computed( () => `${starId.value}_${appName.value}_group` ) // star_id_appname_group
                 const servicePlan = computed(() => `${starId.value}_${appName.value}_service_plan` )
                 const instructions = ref(instructionOutline)
-                const updateCommands = () => {
 
-                }
                 const copyText = (step) => {
                     const codeEl = document.querySelector('#step_' + step)
                     navigator.clipboard.writeText(codeEl.innerText);
                 }
 
-
                 return {
                     region, appName, starId, group, servicePlan, instructions,
                     errors,
-                    updateCommands,
                     formComplete,
                     copyText
                 }
             }
         }).mount('#app')
 
-
     </script>
-
-
 </body>
 </html>

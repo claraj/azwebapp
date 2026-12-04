@@ -36,7 +36,9 @@
     </div>
 
 
-    <label for="app-name"><p><strong>App Name:</strong> What do you want to call your app? This will be part of your app's <strong>public</strong> URL. You can use the name of the project, plus your first name or initials, and/or numbers. </p><p>You can use dashes - to join words. For example, <code>would-you-rather-bob-123</code> or <code>student-feedback-cj</code></p></label>
+    <label for="app-name"><p><strong>App Name:</strong> What do you want to call your app? This has to be unique. 
+        If you get an error in Step 3 saying the name is already in use, enter a new name here. 
+        This will be part of your app's <strong>public</strong> URL. You can use the name of the project, plus your first name or initials, and/or numbers. </p><p>You can use dashes - to join words. For example, <code>would-you-rather-bob-123</code> or <code>student-feedback-cj</code></p></label>
     <input type="text" v-model="appName" id="app-name" placeholder="would-you-rather-1234">
 
     <label for="starid"><p><strong>Star ID:</strong> What is your StarID? This will be used to create resources inside your Azure account.</p></label>
@@ -86,8 +88,8 @@
             { 
                 step: 3,
                 instruction: 'Create a new App Service',
-                details: 'This creates the web server that will run your app. This will belong to your resource group and use the service plan you just created.',
-                commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <strong>${appName}</strong>  --resource-group <strong>${group}</strong> --plan <strong>${servicePlan}</strong> --runtime "NODE:26"` 
+                details: `This creates the web server that will run your app. This will belong to your resource group and use the service plan you just created. If you get an error saying the app name has already been used, edit the app name above and try again.`,
+                commandTemplate: (appName, group, servicePlan, region) => `az webapp create --name <strong>${appName}</strong> --resource-group <strong>${group}</strong> --plan <strong>${servicePlan}</strong> --runtime "NODE:26"` 
             },
             {
                 step: 4,
